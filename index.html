@@ -1,0 +1,2027 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Healthcare Assistance System</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" rel="stylesheet">
+    <style>
+        *,
+        *::before,
+        *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+        body {
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+            min-height: 100vh;
+            background: linear-gradient(160deg, #050810 0%, #0a0f1e 25%, #0d1429 50%, #0a1120 75%, #050810 100%);
+            background-attachment: fixed;
+            display: flex;
+            flex-direction: column;
+            overflow-x: hidden;
+            color: #fff;
+        }
+        @import url('https://fonts.googleapis.com/css2?family=Noto+Nastaliq+Urdu:wght@400;700&display=swap');
+        .urdu {
+            font-family: 'Noto Nastaliq Urdu', serif;
+            direction: rtl;
+        }
+        /* ─── AMBIENT BACKGROUND PARTICLES ──────────────────────────── */
+        .bg-particles {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            overflow: hidden;
+            z-index: 0;
+        }
+        .particle {
+            position: absolute;
+            width: 2px;
+            height: 2px;
+            background: rgba(0, 255, 255, 0.15);
+            border-radius: 50%;
+            animation: float 20s infinite linear;
+        }
+        @keyframes float {
+            0% {
+                transform: translateY(100vh) rotate(0deg) scale(0);
+                opacity: 0;
+            }
+            10% {
+                opacity: 1;
+                transform: translateY(90vh) rotate(72deg) scale(1);
+            }
+            90% {
+                opacity: 1;
+                transform: translateY(10vh) rotate(648deg) scale(1);
+            }
+            100% {
+                transform: translateY(-10vh) rotate(720deg) scale(0);
+                opacity: 0;
+            }
+        }
+        /* ─── CYBERPUNK NEON SELECTION PARTICLES ────────────────────── */
+        .neon-particles {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 9999;
+            overflow: hidden;
+        }
+        .neon-particle {
+            position: absolute;
+            pointer-events: none;
+        }
+        .neon-particle::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            border-radius: 50%;
+            background: radial-gradient(circle, var(--neon-color, #0ff) 0%, transparent 70%);
+            animation: neon-burst var(--duration, 1.5s) ease-out forwards;
+        }
+        @keyframes neon-burst {
+            0% {
+                transform: scale(0);
+                opacity: 1;
+                filter: blur(0px) brightness(2);
+            }
+            30% {
+                transform: scale(1.5);
+                opacity: 0.9;
+                filter: blur(2px) brightness(3);
+            }
+            60% {
+                transform: scale(2.5);
+                opacity: 0.5;
+                filter: blur(6px) brightness(1.5);
+            }
+            100% {
+                transform: scale(4);
+                opacity: 0;
+                filter: blur(12px) brightness(0);
+            }
+        }
+        .neon-trail {
+            position: absolute;
+            pointer-events: none;
+            width: 4px;
+            height: 4px;
+            border-radius: 50%;
+            background: var(--neon-color, #0ff);
+            box-shadow: 0 0 6px var(--neon-color, #0ff), 0 0 12px var(--neon-color, #0ff), 0 0 24px var(--neon-color, #0ff);
+            animation: trail-fly var(--duration, 1.2s) ease-out forwards;
+        }
+        @keyframes trail-fly {
+            0% {
+                transform: translate(0, 0) scale(1);
+                opacity: 1;
+            }
+            100% {
+                transform: translate(var(--tx), var(--ty)) scale(0);
+                opacity: 0;
+            }
+        }
+        .neon-ring {
+            position: absolute;
+            pointer-events: none;
+            border: 2px solid var(--neon-color, #0ff);
+            border-radius: 50%;
+            box-shadow: 0 0 10px var(--neon-color, #0ff), inset 0 0 10px var(--neon-color, #0ff);
+            animation: ring-expand var(--duration, 1s) ease-out forwards;
+        }
+        @keyframes ring-expand {
+            0% {
+                transform: scale(0);
+                opacity: 1;
+            }
+            100% {
+                transform: scale(3);
+                opacity: 0;
+            }
+        }
+        .neon-flash {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            z-index: 9998;
+            background: radial-gradient(circle at var(--x, 50%) var(--y, 50%), var(--neon-color, rgba(0, 255, 255, 0.15)) 0%, transparent 60%);
+            animation: flash-fade 0.6s ease-out forwards;
+        }
+        @keyframes flash-fade {
+            0% {
+                opacity: 1;
+            }
+            100% {
+                opacity: 0;
+            }
+        }
+        .neon-grid-line {
+            position: absolute;
+            pointer-events: none;
+            background: linear-gradient(90deg, transparent, var(--neon-color, #0ff), transparent);
+            height: 1px;
+            animation: grid-sweep var(--duration, 0.8s) ease-out forwards;
+        }
+        @keyframes grid-sweep {
+            0% {
+                transform: scaleX(0);
+                opacity: 1;
+            }
+            100% {
+                transform: scaleX(1);
+                opacity: 0;
+            }
+        }
+        .neon-hex {
+            position: absolute;
+            pointer-events: none;
+            width: 20px;
+            height: 20px;
+            clip-path: polygon(50% 0%, 100% 25%, 100% 75%, 50% 100%, 0% 75%, 0% 25%);
+            background: var(--neon-color, #0ff);
+            box-shadow: 0 0 10px var(--neon-color, #0ff);
+            animation: hex-spin var(--duration, 1.5s) ease-out forwards;
+        }
+        @keyframes hex-spin {
+            0% {
+                transform: scale(0) rotate(0deg);
+                opacity: 1;
+            }
+            100% {
+                transform: scale(2) rotate(180deg);
+                opacity: 0;
+            }
+        }
+        .neon-text-float {
+            position: absolute;
+            pointer-events: none;
+            font-size: 10px;
+            font-weight: 800;
+            letter-spacing: 2px;
+            color: var(--neon-color, #0ff);
+            text-shadow: 0 0 10px var(--neon-color, #0ff), 0 0 20px var(--neon-color, #0ff);
+            animation: text-rise var(--duration, 1.5s) ease-out forwards;
+            text-transform: uppercase;
+        }
+        @keyframes text-rise {
+            0% {
+                transform: translateY(0) scale(0.5);
+                opacity: 1;
+            }
+            100% {
+                transform: translateY(-80px) scale(1.2);
+                opacity: 0;
+            }
+        }
+        .neon-scanline {
+            position: fixed;
+            left: 0;
+            right: 0;
+            height: 2px;
+            background: linear-gradient(90deg, transparent, var(--neon-color, #0ff), transparent);
+            box-shadow: 0 0 15px var(--neon-color, #0ff), 0 0 30px var(--neon-color, #0ff);
+            pointer-events: none;
+            z-index: 9997;
+            animation: scanline-move 0.8s ease-out forwards;
+        }
+        @keyframes scanline-move {
+            0% {
+                top: var(--start-y, 0);
+                opacity: 1;
+            }
+            100% {
+                top: var(--end-y, 100vh);
+                opacity: 0;
+            }
+        }
+        .neon-glitch {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            z-index: 9996;
+            background: repeating-linear-gradient(0deg, transparent, transparent 2px, var(--neon-color, rgba(0, 255, 255, 0.03)) 2px, var(--neon-color, rgba(0, 255, 255, 0.03)) 4px);
+            animation: glitch-flicker 0.3s ease-out forwards;
+        }
+        @keyframes glitch-flicker {
+            0% {
+                opacity: 1;
+            }
+            25% {
+                opacity: 0.5;
+            }
+            50% {
+                opacity: 1;
+            }
+            75% {
+                opacity: 0.3;
+            }
+            100% {
+                opacity: 0;
+            }
+        }
+        /* ─── SMOOTH ANIMATIONS ─────────────────────────────────────── */
+        @keyframes glow-pulse-btn {
+            0% {
+                box-shadow: 0 0 0 0 var(--glow, rgba(14, 165, 233, 0.5));
+            }
+            50% {
+                box-shadow: 0 0 24px 10px var(--glow, rgba(14, 165, 233, 0.2));
+            }
+            100% {
+                box-shadow: 0 0 0 0 transparent;
+            }
+        }
+        @keyframes btn-bounce {
+            0% {
+                transform: scale(1);
+            }
+            30% {
+                transform: scale(0.94);
+            }
+            60% {
+                transform: scale(1.03);
+            }
+            100% {
+                transform: scale(1);
+            }
+        }
+        @keyframes slide-up {
+            from {
+                opacity: 0;
+                transform: translateY(24px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        @keyframes popup-in {
+            from {
+                opacity: 0;
+                transform: scale(0.85) translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: scale(1) translateY(0);
+            }
+        }
+        @keyframes blink {
+            0%,
+            100% {
+                opacity: 1;
+            }
+            50% {
+                opacity: 0.35;
+            }
+        }
+        @keyframes pulse-glow {
+            0%,
+            100% {
+                box-shadow: 0 4px 15px rgba(14, 165, 233, 0.25);
+            }
+            50% {
+                box-shadow: 0 4px 28px rgba(14, 165, 233, 0.5);
+            }
+        }
+        @keyframes pulse-red {
+            0%,
+            100% {
+                transform: scale(1);
+                opacity: 1;
+            }
+            50% {
+                transform: scale(1.3);
+                opacity: 0.7;
+            }
+        }
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px) scale(0.92);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+        }
+        @keyframes ripple-effect {
+            to {
+                transform: scale(4);
+                opacity: 0;
+            }
+        }
+        @keyframes shimmer {
+            0% {
+                transform: translateX(-100%);
+            }
+            100% {
+                transform: translateX(100%);
+            }
+        }
+        @keyframes breathe-smooth {
+            0%,
+            100% {
+                transform: scale(1) rotate(0deg);
+                opacity: 0.9;
+            }
+            50% {
+                transform: scale(1.12) rotate(2deg);
+                opacity: 1;
+            }
+        }
+        @keyframes heartbeat-smooth {
+            0%,
+            100% {
+                transform: scale(1);
+            }
+            15% {
+                transform: scale(1.08);
+            }
+            30% {
+                transform: scale(1);
+            }
+            45% {
+                transform: scale(1.06);
+            }
+            60% {
+                transform: scale(1);
+            }
+        }
+        @keyframes float-smooth {
+            0%,
+            100% {
+                transform: translateY(0) rotate(0deg);
+            }
+            33% {
+                transform: translateY(-5px) rotate(2deg);
+            }
+            66% {
+                transform: translateY(-2px) rotate(-1deg);
+            }
+        }
+        @keyframes wiggle-smooth {
+            0%,
+            100% {
+                transform: rotate(0deg);
+            }
+            20% {
+                transform: rotate(-6deg);
+            }
+            40% {
+                transform: rotate(4deg);
+            }
+            60% {
+                transform: rotate(-3deg);
+            }
+            80% {
+                transform: rotate(2deg);
+            }
+        }
+        @keyframes shake-smooth {
+            0%,
+            100% {
+                transform: translateX(0) rotate(0deg);
+            }
+            15% {
+                transform: translateX(-3px) rotate(-1deg);
+            }
+            30% {
+                transform: translateX(3px) rotate(1deg);
+            }
+            45% {
+                transform: translateX(-2px) rotate(-0.5deg);
+            }
+            60% {
+                transform: translateX(2px) rotate(0.5deg);
+            }
+            75% {
+                transform: translateX(-1px);
+            }
+        }
+        @keyframes sway-smooth {
+            0%,
+            100% {
+                transform: rotate(-4deg);
+            }
+            50% {
+                transform: rotate(4deg);
+            }
+        }
+        @keyframes squeeze-smooth {
+            0%,
+            100% {
+                transform: scaleX(1) scaleY(1);
+            }
+            50% {
+                transform: scaleX(1.08) scaleY(0.95);
+            }
+        }
+        @keyframes electric-smooth {
+            0%,
+            100% {
+                filter: brightness(1);
+                transform: scale(1);
+            }
+            25% {
+                filter: brightness(1.3);
+                transform: scale(1.05);
+            }
+            50% {
+                filter: brightness(1);
+                transform: scale(1);
+            }
+            75% {
+                filter: brightness(1.2);
+                transform: scale(1.03);
+            }
+        }
+        @keyframes throb-smooth {
+            0%,
+            100% {
+                transform: scale(1);
+                filter: brightness(1);
+            }
+            50% {
+                transform: scale(1.08);
+                filter: brightness(1.15);
+            }
+        }
+        @keyframes wave-smooth {
+            0%,
+            100% {
+                transform: rotate(0deg) translateY(0);
+            }
+            25% {
+                transform: rotate(-12deg) translateY(-2px);
+            }
+            75% {
+                transform: rotate(12deg) translateY(-2px);
+            }
+        }
+        @keyframes ring-smooth {
+            0%,
+            100% {
+                transform: scale(1);
+                opacity: 1;
+            }
+            50% {
+                transform: scale(1.08);
+                opacity: 0.9;
+            }
+        }
+        @keyframes droplet {
+            0%,
+            100% {
+                transform: translateY(0) scale(1);
+            }
+            50% {
+                transform: translateY(-4px) scale(1.1);
+            }
+        }
+        @keyframes droop {
+            0%,
+            100% {
+                transform: translateY(0) rotate(0deg);
+            }
+            50% {
+                transform: translateY(3px) rotate(3deg);
+            }
+        }
+        @keyframes fade-pulse {
+            0%,
+            100% {
+                opacity: 0.7;
+                transform: scale(1);
+            }
+            50% {
+                opacity: 1;
+                transform: scale(1.05);
+            }
+        }
+        .btn-hit {
+            animation: glow-pulse-btn 0.75s ease-out, btn-bounce 0.4s ease-out;
+        }
+        .animate-slide-up {
+            animation: slide-up 0.5s ease-out both;
+        }
+        /* ─── HEADER ────────────────────────────────────────────────── */
+        header {
+            position: relative;
+            z-index: 10;
+            background: rgba(5, 8, 16, 0.8);
+            backdrop-filter: blur(20px);
+            border-bottom: 1px solid rgba(0, 255, 255, 0.08);
+            padding: 16px 24px 14px;
+            box-shadow: 0 4px 30px rgba(0, 0, 0, 0.4), 0 0 20px rgba(0, 255, 255, 0.03);
+        }
+        .header-top {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+        .header-brand {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+        .logo-box {
+            width: 52px;
+            height: 52px;
+            background: linear-gradient(135deg, #00d4ff, #0099cc);
+            border-radius: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            flex-shrink: 0;
+            box-shadow: 0 0 20px rgba(0, 212, 255, 0.4), 0 4px 15px rgba(0, 0, 0, 0.3);
+            animation: pulse-glow 3s ease-in-out infinite;
+            position: relative;
+            overflow: hidden;
+            border: 1px solid rgba(0, 255, 255, 0.2);
+        }
+        .logo-box::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(135deg, transparent 40%, rgba(255, 255, 255, 0.2) 50%, transparent 60%);
+            animation: shimmer 3s infinite;
+        }
+        .brand-title {
+            font-size: 1.25rem;
+            font-weight: 800;
+            line-height: 1.2;
+            letter-spacing: 0.5px;
+            background: linear-gradient(135deg, #fff, #00d4ff);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            text-shadow: 0 0 30px rgba(0, 212, 255, 0.3);
+        }
+        .brand-sub {
+            font-size: 0.8rem;
+            color: rgba(0, 212, 255, 0.5);
+            margin-top: 2px;
+        }
+        .header-controls {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            flex-shrink: 0;
+        }
+        .lang-toggle {
+            display: flex;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 14px;
+            padding: 4px;
+            gap: 3px;
+            border: 1px solid rgba(0, 255, 255, 0.08);
+        }
+        .lang-btn {
+            padding: 7px 16px;
+            border-radius: 10px;
+            border: none;
+            cursor: pointer;
+            font-size: 0.85rem;
+            font-weight: 700;
+            transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+            color: rgba(255, 255, 255, 0.55);
+            background: transparent;
+        }
+        .lang-btn.active {
+            background: linear-gradient(135deg, #00d4ff, #0099cc);
+            color: #fff;
+            box-shadow: 0 0 15px rgba(0, 212, 255, 0.4), 0 2px 8px rgba(0, 0, 0, 0.2);
+            text-shadow: 0 0 10px rgba(255, 255, 255, 0.5);
+        }
+        .lang-btn:not(.active):hover {
+            background: rgba(0, 255, 255, 0.1);
+            color: #fff;
+        }
+        .settings-btn {
+            width: 40px;
+            height: 40px;
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid rgba(0, 255, 255, 0.1);
+            border-radius: 12px;
+            cursor: pointer;
+            font-size: 18px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            color: rgba(0, 212, 255, 0.6);
+        }
+        .settings-btn:hover {
+            background: rgba(0, 255, 255, 0.1);
+            transform: rotate(30deg) scale(1.05);
+            color: #00d4ff;
+            border-color: rgba(0, 212, 255, 0.3);
+            box-shadow: 0 0 15px rgba(0, 212, 255, 0.2);
+        }
+        .header-status {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-top: 12px;
+            flex-wrap: wrap;
+            gap: 6px;
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 14px;
+            padding: 10px 18px;
+            border: 1px solid rgba(0, 255, 255, 0.06);
+        }
+        .status-dot-wrap {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .status-dot {
+            width: 10px;
+            height: 10px;
+            background: #00ff88;
+            border-radius: 50%;
+            animation: blink 1.6s ease-in-out infinite;
+            box-shadow: 0 0 12px rgba(0, 255, 136, 0.6), 0 0 24px rgba(0, 255, 136, 0.3);
+        }
+        .status-text {
+            color: rgba(255, 255, 255, 0.9);
+            font-weight: 600;
+            font-size: 0.92rem;
+        }
+        .header-clock {
+            font-size: 0.8rem;
+            color: rgba(0, 212, 255, 0.45);
+            font-family: 'Courier New', monospace;
+            letter-spacing: 1px;
+        }
+        .selected-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: linear-gradient(135deg, rgba(0, 212, 255, 0.15), rgba(0, 153, 204, 0.15));
+            border: 1px solid rgba(0, 255, 255, 0.2);
+            border-radius: 50px;
+            padding: 5px 16px 5px 12px;
+            font-size: 0.82rem;
+            color: #00d4ff;
+            margin-top: 10px;
+            animation: slide-up 0.3s ease-out;
+            backdrop-filter: blur(4px);
+            box-shadow: 0 0 15px rgba(0, 212, 255, 0.1);
+        }
+        main {
+            flex: 1;
+            padding: 28px 20px;
+            max-width: 1200px;
+            width: 100%;
+            margin: 0 auto;
+            position: relative;
+            z-index: 10;
+        }
+        .btn-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 14px;
+        }
+        @media (min-width: 480px) {
+            .btn-grid {
+                grid-template-columns: repeat(3, 1fr);
+                gap: 16px;
+            }
+        }
+        @media (min-width: 640px) {
+            .btn-grid {
+                grid-template-columns: repeat(4, 1fr);
+                gap: 16px;
+            }
+        }
+        @media (min-width: 800px) {
+            .btn-grid {
+                grid-template-columns: repeat(5, 1fr);
+                gap: 18px;
+            }
+        }
+        @media (min-width: 1024px) {
+            .btn-grid {
+                grid-template-columns: repeat(6, 1fr);
+                gap: 20px;
+            }
+        }
+        .care-btn {
+            aspect-ratio: 1 / 1;
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            border-radius: 22px;
+            cursor: pointer;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 10px 6px;
+            position: relative;
+            overflow: hidden;
+            transition: all 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            -webkit-tap-highlight-color: transparent;
+            user-select: none;
+            backdrop-filter: blur(10px);
+            background: rgba(255, 255, 255, 0.02);
+        }
+        .care-btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.05), transparent);
+            transition: left 0.7s ease;
+            pointer-events: none;
+        }
+        .care-btn:hover::before {
+            left: 100%;
+        }
+        .care-btn:hover {
+            transform: translateY(-10px) scale(1.04);
+            background: rgba(255, 255, 255, 0.06);
+            border-color: rgba(0, 255, 255, 0.2);
+            box-shadow: 0 24px 48px rgba(0, 0, 0, 0.5), 0 0 50px var(--glow, rgba(0, 212, 255, 0.1));
+        }
+        .care-btn:active {
+            transform: translateY(-3px) scale(0.97);
+            transition: all 0.15s ease;
+        }
+        .care-btn.selected {
+            outline: 2px solid var(--neon-color, #00d4ff);
+            outline-offset: 3px;
+            box-shadow: 0 0 30px var(--glow, rgba(0, 212, 255, 0.2)), inset 0 0 20px rgba(0, 212, 255, 0.05);
+            border-color: var(--neon-color, #00d4ff);
+            background: rgba(0, 212, 255, 0.05);
+        }
+        .btn-icon-wrap {
+            width: 52px;
+            height: 52px;
+            border-radius: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 10px;
+            font-size: 22px;
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            position: relative;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        .care-btn:hover .btn-icon-wrap {
+            transform: scale(1.15) translateY(-2px);
+            box-shadow: 0 0 20px var(--glow, rgba(0, 212, 255, 0.3));
+            border-color: rgba(0, 255, 255, 0.3);
+        }
+        @media (min-width: 640px) {
+            .btn-icon-wrap {
+                width: 56px;
+                height: 56px;
+                font-size: 24px;
+            }
+        }
+        .btn-label {
+            font-size: 0.72rem;
+            font-weight: 700;
+            color: rgba(255, 255, 255, 0.8);
+            text-align: center;
+            line-height: 1.25;
+            text-shadow: 0 1px 4px rgba(0, 0, 0, 0.3);
+            padding: 0 4px;
+            transition: color 0.3s ease;
+        }
+        .care-btn:hover .btn-label {
+            color: #fff;
+            text-shadow: 0 0 10px rgba(255, 255, 255, 0.3);
+        }
+        @media (min-width: 640px) {
+            .btn-label {
+                font-size: 0.78rem;
+            }
+        }
+        .btn-label.urdu {
+            font-size: 0.8rem;
+            line-height: 1.5;
+        }
+        @media (min-width: 640px) {
+            .btn-label.urdu {
+                font-size: 0.9rem;
+            }
+        }
+        .emergency-indicator {
+            position: absolute;
+            top: 8px;
+            right: 8px;
+            width: 10px;
+            height: 10px;
+            background: #ff0055;
+            border-radius: 50%;
+            animation: pulse-red 0.7s ease-in-out infinite;
+            box-shadow: 0 0 10px rgba(255, 0, 85, 0.8), 0 0 20px rgba(255, 0, 85, 0.4);
+        }
+        .ripple {
+            position: absolute;
+            border-radius: 50%;
+            background: rgba(0, 255, 255, 0.25);
+            transform: scale(0);
+            animation: ripple-effect 0.7s ease-out;
+            pointer-events: none;
+        }
+        .care-btn {
+            animation: fadeInUp 0.7s ease-out backwards;
+        }
+        .anim-food .btn-icon-wrap i {
+            animation: droplet 2.5s ease-in-out infinite;
+        }
+        .anim-water .btn-icon-wrap i {
+            animation: float-smooth 3s ease-in-out infinite;
+        }
+        .anim-medicine .btn-icon-wrap i {
+            animation: wiggle-smooth 3.5s ease-in-out infinite;
+        }
+         .anim-doctor .btn-icon-wrap i 
+                {
+            animation: heartbeat-smooth 1.8s ease-in-out infinite;
+        }
+        .anim-washroom .btn-icon-wrap i {
+            animation: sway-smooth 3s ease-in-out infinite;
+        }
+        .anim-pain .btn-icon-wrap i {
+            animation: shake-smooth 2.5s ease-in-out infinite;
+        }
+        .anim-emergency .btn-icon-wrap i {
+            animation: shake-smooth 0.9s ease-in-out infinite;
+        }
+        .anim-sleep .btn-icon-wrap i {
+            animation: float-smooth 3.5s ease-in-out infinite;
+        }
+        .anim-fever .btn-icon-wrap i {
+            animation: throb-smooth 1.8s ease-in-out infinite;
+        }
+        .anim-weakness .btn-icon-wrap i {
+            animation: droop 3s ease-in-out infinite;
+        }
+        .anim-help .btn-icon-wrap i {
+            animation: wave-smooth 2.5s ease-in-out infinite;
+        }
+        .anim-family .btn-icon-wrap i {
+            animation: ring-smooth 2s ease-in-out infinite;
+        }
+        .anim-muscle .btn-icon-wrap i {
+            animation: squeeze-smooth 2.5s ease-in-out infinite;
+        }
+        .anim-breathing .btn-icon-wrap i {
+            animation: breathe-smooth 2.5s ease-in-out infinite;
+        }
+        .anim-numbness .btn-icon-wrap i {
+            animation: fade-pulse 2.2s ease-in-out infinite;
+        }
+        .anim-tingling .btn-icon-wrap i {
+            animation: electric-smooth 1.2s ease-in-out infinite;
+        }
+        .anim-headache .btn-icon-wrap i {
+            animation: throb-smooth 1.4s ease-in-out infinite;
+        }
+        .anim-fatigue .btn-icon-wrap i {
+            animation: droop 2.8s ease-in-out infinite;
+        }
+        .info-strip {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            justify-content: center;
+            margin-top: 28px;
+        }
+        .info-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: rgba(255, 255, 255, 0.02);
+            border: 1px solid rgba(0, 255, 255, 0.08);
+            border-radius: 50px;
+            padding: 8px 18px;
+            font-size: 0.82rem;
+            color: rgba(255, 255, 255, 0.5);
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            backdrop-filter: blur(4px);
+        }
+        .info-pill:hover {
+            background: rgba(0, 255, 255, 0.05);
+            transform: translateY(-2px);
+            border-color: rgba(0, 255, 255, 0.2);
+            color: rgba(0, 212, 255, 0.8);
+            box-shadow: 0 0 15px rgba(0, 212, 255, 0.1);
+        }
+        .info-pill.esp {
+            background: rgba(0, 255, 136, 0.05);
+            border-color: rgba(0, 255, 136, 0.15);
+            color: #00ff88;
+        }
+        .info-pill.esp:hover {
+            background: rgba(0, 255, 136, 0.1);
+            box-shadow: 0 0 15px rgba(0, 255, 136, 0.15);
+        }
+        .overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.6);
+            backdrop-filter: blur(12px);
+            display: flex;
+            align-items: flex-end;
+            justify-content: center;
+            z-index: 100;
+            padding: 24px 20px;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.3s;
+        }
+        @media (min-width: 500px) {
+            .overlay {
+                align-items: center;
+            }
+        }
+        .overlay.show {
+            opacity: 1;
+            pointer-events: all;
+        }
+        .popup-card {
+            background: linear-gradient(145deg, rgba(8, 12, 24, 0.98), rgba(15, 23, 42, 0.98));
+            border: 1px solid rgba(0, 255, 255, 0.15);
+            border-radius: 28px;
+            box-shadow: 0 32px 64px rgba(0, 0, 0, 0.6), 0 0 60px rgba(0, 212, 255, 0.1);
+            padding: 28px 28px 24px;
+            width: 100%;
+            max-width: 400px;
+            position: relative;
+            animation: popup-in 0.45s cubic-bezier(0.175, 0.885, 0.32, 1.275) both;
+            backdrop-filter: blur(20px);
+        }
+        .popup-bar {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            border-radius: 28px 28px 0 0;
+        }
+        .popup-inner {
+            display: flex;
+            gap: 18px;
+            align-items: flex-start;
+        }
+        .popup-icon {
+            width: 64px;
+            height: 64px;
+            border-radius: 18px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 28px;
+            flex-shrink: 0;
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.3), 0 0 20px var(--glow, rgba(0, 212, 255, 0.2));
+            animation: float-smooth 3s ease-in-out infinite;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        .popup-body {
+            flex: 1;
+            min-width: 0;
+        }
+        .popup-status {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 6px;
+        }
+        .popup-status-dot {
+            width: 8px;
+            height: 8px;
+            background: #00ff88;
+            border-radius: 50%;
+            animation: blink 1.6s ease-in-out infinite;
+            box-shadow: 0 0 8px rgba(0, 255, 136, 0.6);
+        }
+        .popup-status-text {
+            font-size: 0.75rem;
+            font-weight: 700;
+            color: #00ff88;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        .popup-title {
+            font-size: 1.15rem;
+            font-weight: 800;
+            color: #fff;
+            line-height: 1.3;
+        }
+        .popup-msg {
+            font-size: 0.88rem;
+            color: rgba(255, 255, 255, 0.5);
+            margin-top: 6px;
+            line-height: 1.5;
+        }
+        .popup-tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-top: 16px;
+        }
+        .popup-tag {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            padding: 5px 12px;
+            border-radius: 50px;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+        .tag-voice {
+            background: rgba(0, 100, 255, 0.12);
+            color: #60a5fa;
+            border: 1px solid rgba(96, 165, 250, 0.15);
+        }
+        .tag-sms-ok {
+            background: rgba(0, 255, 136, 0.12);
+            color: #00ff88;
+            border: 1px solid rgba(0, 255, 136, 0.15);
+        }
+        .tag-sms-fail {
+            background: rgba(255, 200, 0, 0.12);
+            color: #facc15;
+            border: 1px solid rgba(250, 204, 21, 0.15);
+        }
+        .popup-close {
+            position: absolute;
+            top: 16px;
+            right: 18px;
+            background: none;
+            border: none;
+            font-size: 24px;
+            color: rgba(255, 255, 255, 0.3);
+            cursor: pointer;
+            line-height: 1;
+            transition: all 0.2s;
+            width: 36px;
+            height: 36px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 10px;
+        }
+        .popup-close:hover {
+            color: #fff;
+            background: rgba(255, 255, 255, 0.08);
+        }
+        .settings-card {
+            background: linear-gradient(145deg, rgba(8, 12, 24, 0.98), rgba(15, 23, 42, 0.98));
+            border: 1px solid rgba(0, 255, 255, 0.15);
+            border-radius: 28px;
+            box-shadow: 0 32px 64px rgba(0, 0, 0, 0.6), 0 0 60px rgba(0, 212, 255, 0.08);
+            padding: 32px;
+            width: 100%;
+            max-width: 440px;
+            animation: popup-in 0.45s cubic-bezier(0.175, 0.885, 0.32, 1.275) both;
+            backdrop-filter: blur(20px);
+        }
+        .settings-title {
+            font-size: 1.25rem;
+            font-weight: 800;
+            color: #fff;
+            margin-bottom: 4px;
+        }
+        .settings-sub {
+            font-size: 0.85rem;
+            color: rgba(255, 255, 255, 0.45);
+            margin-bottom: 24px;
+        }
+        .field-label {
+            display: block;
+            font-size: 0.85rem;
+            font-weight: 700;
+            color: rgba(255, 255, 255, 0.75);
+            margin-bottom: 8px;
+        }
+        .field-input {
+            width: 100%;
+            border: 1.5px solid rgba(0, 255, 255, 0.1);
+            border-radius: 16px;
+            padding: 12px 16px;
+            font-size: 0.92rem;
+            background: rgba(0, 0, 0, 0.2);
+            color: #fff;
+            transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+            outline: none;
+            margin-bottom: 18px;
+            direction: ltr;
+        }
+        .field-input:focus {
+            border-color: #00d4ff;
+            box-shadow: 0 0 0 4px rgba(0, 212, 255, 0.15);
+            background: rgba(0, 212, 255, 0.05);
+        }
+        .field-input::placeholder {
+            color: rgba(255, 255, 255, 0.2);
+        }
+        .field-note {
+            font-size: 0.75rem;
+            color: rgba(255, 255, 255, 0.35);
+            margin-top: -14px;
+            margin-bottom: 18px;
+        }
+        .info-box {
+            background: rgba(0, 212, 255, 0.06);
+            border: 1px solid rgba(0, 212, 255, 0.12);
+            border-radius: 16px;
+            padding: 14px 16px;
+            font-size: 0.82rem;
+            color: #00d4ff;
+            margin-bottom: 24px;
+            line-height: 1.6;
+        }
+        .info-box strong {
+            display: block;
+            margin-bottom: 4px;
+            color: #38bdf8;
+            font-size: 0.88rem;
+        }
+        .btn-row {
+            display: flex;
+            gap: 12px;
+        }
+        
+        .btn-cancel {
+            flex: 1;
+            padding: 12px;
+            border: 1.5px solid rgba(0, 255, 255, 0.1);
+            border-radius: 14px;
+            background: rgba(0, 0, 0, 0.2);
+            color: rgba(255, 255, 255, 0.65);
+            font-size: 0.9rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        
+        .btn-cancel:hover {
+            background: rgba(0, 255, 255, 0.05);
+            border-color: rgba(0, 255, 255, 0.2);
+            color: #fff;
+        }
+        
+        .btn-save {
+            flex: 1;
+            padding: 12px;
+            border: none;
+            border-radius: 14px;
+            background: linear-gradient(135deg, #0099cc, #00d4ff);
+            color: #fff;
+            font-size: 0.9rem;
+            font-weight: 800;
+            cursor: pointer;
+            box-shadow: 0 4px 16px rgba(0, 212, 255, 0.4);
+            transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        
+        .btn-save:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 28px rgba(0, 212, 255, 0.5);
+        }
+        
+        footer {
+            text-align: center;
+            padding: 16px;
+            font-size: 0.78rem;
+            color: rgba(255, 255, 255, 0.2);
+            background: rgba(0, 0, 0, 0.2);
+            border-top: 1px solid rgba(0, 255, 255, 0.03);
+            position: relative;
+            z-index: 10;
+        }
+        
+        .toast {
+            position: fixed;
+            bottom: 100px;
+            left: 50%;
+            transform: translateX(-50%) translateY(100px);
+            background: linear-gradient(135deg, rgba(0, 212, 255, 0.95), rgba(0, 153, 204, 0.95));
+            color: #fff;
+            padding: 14px 28px;
+            border-radius: 16px;
+            font-size: 15px;
+            font-weight: 600;
+            box-shadow: 0 12px 48px rgba(0, 0, 0, 0.5), 0 0 30px rgba(0, 212, 255, 0.4);
+            opacity: 0;
+            transition: all 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            z-index: 1000;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(0, 255, 255, 0.3);
+            text-shadow: 0 0 10px rgba(255, 255, 255, 0.3);
+        }
+        
+        .toast.show {
+            opacity: 1;
+            transform: translateX(-50%) translateY(0);
+        }
+        
+         ::-webkit-scrollbar {
+            width: 8px;
+        }
+        
+         ::-webkit-scrollbar-track {
+            background: rgba(0, 0, 0, 0.3);
+        }
+        
+         ::-webkit-scrollbar-thumb {
+            background: rgba(0, 212, 255, 0.25);
+            border-radius: 4px;
+        }
+        
+         ::-webkit-scrollbar-thumb:hover {
+            background: rgba(0, 212, 255, 0.45);
+        }
+    </style>
+    <base target="_blank">
+</head>
+
+<body>
+    <div class="bg-particles" id="particles"></div>
+    <div class="neon-particles" id="neon-particles"></div>
+
+    <header>
+        <div class="header-top">
+            <div class="header-brand">
+                <div class="logo-box"><i class="fas fa-hospital" style="color:#fff; z-index:1; position:relative;"></i></div>
+                <div>
+                    <div class="brand-title" id="hdr-title">Healthcare Assistance System</div>
+                    <div class="brand-sub" id="hdr-sub">Gesture-Controlled Care Robot</div>
+                </div>
+            </div>
+            <div class="header-controls">
+                <div class="lang-toggle">
+                    <button class="lang-btn active" id="btn-en" onclick="setLang('en')">English</button>
+                    <button class="lang-btn" id="btn-ur" onclick="setLang('ur')" style="font-family:'Noto Nastaliq Urdu',serif;">اردو</button>
+                </div>
+                <button class="settings-btn" onclick="openSettings()" title="Settings"><i class="fas fa-cog"></i></button>
+            </div>
+        </div>
+        <div class="header-status">
+            <div class="status-dot-wrap">
+                <div class="status-dot"></div>
+                <span class="status-text" id="hdr-status">Select Patient Need</span>
+            </div>
+            <div class="header-clock" id="hdr-clock"></div>
+        </div>
+        <div id="selected-pill" style="display:none;" class="selected-pill"></div>
+    </header>
+
+    <main>
+        <div class="btn-grid" id="btn-grid"></div>
+        <div class="info-strip">
+            <div class="info-pill"><i class="fas fa-volume-up" style="font-size:12px;"></i> <span id="info-voice">Voice Notification Active</span></div>
+            <div class="info-pill" id="info-sms-pill" style="display:none;"><i class="fas fa-mobile-alt" style="font-size:12px;"></i> <span id="info-sms-text"></span></div>
+            <div class="info-pill esp"><i class="fas fa-microchip" style="font-size:12px;"></i> <span id="info-robot">ESP8266 Compatible</span></div>
+        </div>
+    </main>
+
+    <div class="overlay" id="popup-overlay" onclick="closePopup(event)">
+        <div class="popup-card" id="popup-card" onclick="event.stopPropagation()">
+            <div class="popup-bar" id="popup-bar"></div>
+            <button class="popup-close" onclick="closePopup()">×</button>
+            <div class="popup-inner">
+                <div class="popup-icon" id="popup-icon"></div>
+                <div class="popup-body">
+                    <div class="popup-status">
+                        <div class="popup-status-dot"></div>
+                        <span class="popup-status-text" id="popup-sent">Request Sent</span>
+                    </div>
+                    <div class="popup-title" id="popup-title"></div>
+                    <div class="popup-msg" id="popup-msg"></div>
+                    <div class="popup-tags" id="popup-tags"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="overlay" id="settings-overlay" onclick="closeSettings(event)">
+        <div class="settings-card" onclick="event.stopPropagation()">
+            <div class="settings-title" id="set-title">⚙️ Settings</div>
+            <div class="settings-sub" id="set-sub">Configure SMS alerts for nurse / family notification</div>
+            <label class="field-label" id="set-phone-lbl">📱 Mobile Number</label>
+            <input class="field-input" id="set-phone" type="tel" placeholder="+92 300 0000000" />
+            <label class="field-label" id="set-key-lbl">🔑 TextLocal API Key</label>
+            <input class="field-input" id="set-key" type="password" placeholder="Your TextLocal API key" />
+            <div class="field-note" id="set-key-note">Create a free account at textlocal.in to get your API key</div>
+            <div class="info-box">
+                <strong id="set-esp-title">🤖 ESP8266 Webhook (optional)</strong>
+                <span id="set-esp-body">Your ESP8266 can send an HTTP POST request to this page's URL to trigger patient need selections automatically via gesture or sensor data.</span>
+            </div>
+            <div class="btn-row">
+                <button class="btn-cancel" id="set-cancel" onclick="closeSettings()">Cancel</button>
+                <button class="btn-save" id="set-save" onclick="saveSettings()">Save Settings</button>
+            </div>
+        </div>
+    </div>
+
+    <footer><span id="footer-text">Healthcare Assistance System — Gesture-Controlled Robot · FYP Project</span></footer>
+
+    <div class="toast" id="toast"><i class="fas fa-check-circle"></i><span id="toast-message">Notification</span></div>
+
+    <script>
+        const NEEDS = [{
+            id: 'food',
+            icon: 'fa-utensils',
+            anim: 'anim-food',
+            en: 'Food',
+            ur: 'کھانا',
+            voiceEn: 'Patient needs food.',
+            voiceUr: 'مریض کو کھانے کی ضرورت ہے',
+            sms: 'Patient needs food',
+            iconBg: 'linear-gradient(135deg, #f59e0b, #d97706)',
+            glow: 'rgba(245, 158, 11, 0.15)',
+            neon: '#f59e0b'
+        }, {
+            id: 'water',
+            icon: 'fa-tint',
+            anim: 'anim-water',
+            en: 'Water',
+            ur: 'پانی',
+            voiceEn: 'Patient needs water.',
+            voiceUr: 'مریض کو پانی کی ضرورت ہے',
+            sms: 'Patient needs water',
+            iconBg: 'linear-gradient(135deg, #0ea5e9, #0284c7)',
+            glow: 'rgba(14, 165, 233, 0.15)',
+            neon: '#0ea5e9'
+        }, {
+            id: 'medicine',
+            icon: 'fa-pills',
+            anim: 'anim-medicine',
+            en: 'Medicine',
+            ur: 'دوا',
+            voiceEn: 'Patient needs medicine.',
+            voiceUr: 'مریض کو دوا کی ضرورت ہے',
+            sms: 'Patient needs medicine',
+            iconBg: 'linear-gradient(135deg, #8b5cf6, #6d28d9)',
+            glow: 'rgba(139, 92, 246, 0.15)',
+            neon: '#8b5cf6'
+        }, {
+            id: 'doctor',
+            icon: 'fa-user-md',
+            anim: 'anim-doctor',
+            en: 'Doctor',
+            ur: 'ڈاکٹر',
+            voiceEn: 'Patient needs a doctor.',
+            voiceUr: 'مریض کو ڈاکٹر کی ضرورت ہے',
+            sms: 'Patient needs a doctor',
+            iconBg: 'linear-gradient(135deg, #14b8a6, #0d9488)',
+            glow: 'rgba(20, 184, 166, 0.15)',
+            neon: '#14b8a6'
+        }, {
+            id: 'washroom',
+            icon: 'fa-restroom',
+            anim: 'anim-washroom',
+            en: 'Washroom',
+            ur: 'واش روم',
+            voiceEn: 'Patient needs the washroom.',
+            voiceUr: 'مریض کو واش روم جانا ہے',
+            sms: 'Patient needs washroom assistance',
+            iconBg: 'linear-gradient(135deg, #6366f1, #4f46e5)',
+            glow: 'rgba(99, 102, 241, 0.15)',
+            neon: '#6366f1'
+        }, {
+            id: 'pain',
+            icon: 'fa-band-aid',
+            anim: 'anim-pain',
+            en: 'Pain',
+            ur: 'درد',
+            voiceEn: 'Patient is feeling pain.',
+            voiceUr: 'مریض کو درد ہو رہا ہے',
+            sms: 'Patient is experiencing pain',
+            iconBg: 'linear-gradient(135deg, #f43f5e, #e11d48)',
+            glow: 'rgba(244, 63, 94, 0.15)',
+            neon: '#f43f5e'
+        }, {
+            id: 'emergency',
+            icon: 'fa-exclamation-triangle',
+            anim: 'anim-emergency',
+            en: 'Emergency',
+            ur: 'ایمرجنسی',
+            voiceEn: 'Emergency! Immediate help needed.',
+            voiceUr: 'ایمرجنسی! فوری مدد کی ضرورت ہے',
+            sms: 'EMERGENCY! Immediate help required',
+            iconBg: 'linear-gradient(135deg, #dc2626, #991b1b)',
+            glow: 'rgba(220, 38, 38, 0.2)',
+            neon: '#ff0055',
+            isEmergency: true
+        }, {
+            id: 'sleep',
+            icon: 'fa-bed',
+            anim: 'anim-sleep',
+            en: 'Sleep',
+            ur: 'آرام',
+            voiceEn: 'Patient wants to sleep.',
+            voiceUr: 'مریض آرام کرنا چاہتا ہے',
+            sms: 'Patient wants to rest',
+            iconBg: 'linear-gradient(135deg, #64748b, #475569)',
+            glow: 'rgba(100, 116, 139, 0.15)',
+            neon: '#94a3b8'
+        }, {
+            id: 'fever',
+            icon: 'fa-thermometer-half',
+            anim: 'anim-fever',
+            en: 'Fever',
+            ur: 'بخار',
+            voiceEn: 'Patient has a fever.',
+            voiceUr: 'مریض کو بخار ہے',
+            sms: 'Patient has a fever',
+            iconBg: 'linear-gradient(135deg, #f97316, #ea580c)',
+            glow: 'rgba(249, 115, 22, 0.15)',
+            neon: '#f97316'
+        }, {
+            id: 'weakness',
+            icon: 'fa-wheelchair',
+            anim: 'anim-weakness',
+            en: 'Weakness',
+            ur: 'کمزوری',
+            voiceEn: 'Patient feels weakness.',
+            voiceUr: 'مریض کمزوری محسوس کر رہا ہے',
+            sms: 'Patient is feeling weakness',
+            iconBg: 'linear-gradient(135deg, #78716c, #57534e)',
+            glow: 'rgba(120, 113, 108, 0.15)',
+            neon: '#a8a29e'
+        }, {
+            id: 'help',
+            icon: 'fa-hands-helping',
+            anim: 'anim-help',
+            en: 'Help',
+            ur: 'مدد',
+            voiceEn: 'Patient needs help.',
+            voiceUr: 'مریض کو مدد کی ضرورت ہے',
+            sms: 'Patient needs help',
+            iconBg: 'linear-gradient(135deg, #22c55e, #16a34a)',
+            glow: 'rgba(34, 197, 94, 0.15)',
+            neon: '#22c55e'
+        }, {
+            id: 'family',
+            icon: 'fa-phone',
+            anim: 'anim-family',
+            en: 'Call Family',
+            ur: 'خاندان کو بلائیں',
+            voiceEn: 'Patient wants their family.',
+            voiceUr: 'مریض اپنے گھر والوں کو بلانا چاہتا ہے',
+            sms: 'Patient wants to contact family',
+            iconBg: 'linear-gradient(135deg, #ec4899, #db2777)',
+            glow: 'rgba(236, 72, 153, 0.15)',
+            neon: '#ec4899'
+        }, {
+            id: 'muscle',
+            icon: 'fa-dumbbell',
+            anim: 'anim-muscle',
+            en: 'Muscle Stiffness',
+            ur: 'پٹھوں کی اکڑاہٹ',
+            voiceEn: 'Patient has muscle stiffness.',
+            voiceUr: 'مریض کو پٹھوں کی اکڑاہٹ ہے',
+            sms: 'Patient has muscle stiffness',
+            iconBg: 'linear-gradient(135deg, #a855f7, #7c3aed)',
+            glow: 'rgba(168, 85, 247, 0.15)',
+            neon: '#a855f7'
+        }, {
+            id: 'breathing',
+            icon: 'fa-lungs',
+            anim: 'anim-breathing',
+            en: 'Breathing Difficulty',
+            ur: 'سانس لینے میں دشواری',
+            voiceEn: 'Patient has breathing difficulty.',
+            voiceUr: 'مریض کو سانس لینے میں دشواری ہے',
+            sms: 'Patient has breathing difficulty',
+            iconBg: 'linear-gradient(135deg, #06b6d4, #0891b2)',
+            glow: 'rgba(6, 182, 212, 0.15)',
+            neon: '#06b6d4'
+        }, {
+            id: 'numbness',
+            icon: 'fa-hand-paper',
+            anim: 'anim-numbness',
+            en: 'Numbness',
+            ur: 'سنپن',
+            voiceEn: 'Patient is experiencing numbness.',
+            voiceUr: 'مریض کو سنپن ہو رہا ہے',
+            sms: 'Patient is experiencing numbness',
+            iconBg: 'linear-gradient(135deg, #94a3b8, #64748b)',
+            glow: 'rgba(148, 163, 184, 0.15)',
+            neon: '#94a3b8'
+        }, {
+            id: 'tingling',
+            icon: 'fa-bolt',
+            anim: 'anim-tingling',
+            en: 'Tingling / Burning',
+            ur: 'جھنجھناہٹ / جلن',
+            voiceEn: 'Patient has tingling or burning sensation.',
+            voiceUr: 'مریض کو جھنجھناہٹ یا جلن محسوس ہو رہی ہے',
+            sms: 'Patient has tingling or burning sensation',
+            iconBg: 'linear-gradient(135deg, #eab308, #ca8a04)',
+            glow: 'rgba(234, 179, 8, 0.15)',
+            neon: '#eab308'
+        }, {
+            id: 'headache',
+            icon: 'fa-brain',
+            anim: 'anim-headache',
+            en: 'Headache',
+            ur: 'سر درد',
+            voiceEn: 'Patient has a headache.',
+            voiceUr: 'مریض کو سر درد ہے',
+            sms: 'Patient has a headache',
+            iconBg: 'linear-gradient(135deg, #ef4444, #dc2626)',
+            glow: 'rgba(239, 68, 68, 0.15)',
+            neon: '#ef4444'
+        }, {
+            id: 'fatigue',
+            icon: 'fa-battery-quarter',
+            anim: 'anim-fatigue',
+            en: 'Fatigue',
+            ur: 'تھکاوٹ',
+            voiceEn: 'Patient is feeling fatigued.',
+            voiceUr: 'مریض کو تھکاوٹ محسوس ہو رہی ہے',
+            sms: 'Patient is feeling fatigued',
+            iconBg: 'linear-gradient(135deg, #84cc16, #65a30d)',
+            glow: 'rgba(132, 204, 22, 0.15)',
+            neon: '#84cc16'
+        }];
+
+        let lang = 'en',
+            selectedId = null,
+            popupTimer = null,
+            savedPhone = '',
+            savedApiKey = '';
+
+        const T = {
+            en: {
+                hdrTitle: 'Healthcare Assistance System',
+                hdrSub: 'Gesture-Controlled Care Robot',
+                hdrStatus: 'Select Patient Need',
+                infoVoice: 'Voice Notification Active',
+                infoRobot: 'ESP8266 Compatible',
+                requestSent: 'Request Sent',
+                playing: '🔊 Playing voice',
+                smsSent: '📱 SMS sent',
+                smsFail: '📱 SMS failed',
+                setTitle: '⚙️ Settings',
+                setSub: 'Configure SMS alerts for nurse / family notification',
+                setPhoneLbl: '📱 Mobile Number',
+                setKeyLbl: '🔑 TextLocal API Key',
+                setKeyNote: 'Create a free account at textlocal.in to get your API key',
+                setEspTitle: '🤖 ESP8266 Webhook (optional)',
+                setEspBody: "Your ESP8266 can send an HTTP POST request to this page's URL to trigger patient need selections automatically via gesture or sensor data.",
+                setCancel: 'Cancel',
+                setSave: 'Save Settings',
+                footer: 'Healthcare Assistance System — Gesture-Controlled Robot · FYP Project'
+            },
+            ur: {
+                hdrTitle: 'صحت کی معاونت کا نظام',
+                hdrSub: 'مریض کی دیکھ بھال کا روبوٹ',
+                hdrStatus: 'مریض کی ضرورت منتخب کریں',
+                infoVoice: 'آواز کی اطلاع فعال',
+                infoRobot: 'ESP8266 متصل',
+                requestSent: 'درخواست بھیج دی گئی',
+                playing: '🔊 آواز چل رہی ہے',
+                smsSent: '📱 SMS بھیج دیا',
+                smsFail: '📱 SMS ناکام',
+                setTitle: '⚙️ ترتیبات',
+                setSub: 'SMS الرٹ کے لیے موبائل نمبر درج کریں',
+                setPhoneLbl: '📱 موبائل نمبر',
+                setKeyLbl: '🔑 TextLocal API Key',
+                setKeyNote: 'textlocal.in پر مفت اکاؤنٹ بنائیں',
+                setEspTitle: '🤖 ESP8266 ویب ہک (اختیاری)',
+                setEspBody: 'آپ ESP8266 سے HTTP POST بھیج سکتے ہیں تاکہ اس انٹرفیس کو ٹرگر کریں',
+                setCancel: 'منسوخ',
+                setSave: 'محفوظ کریں',
+                footer: 'صحت کی معاونت کا نظام — FYP پروجیکٹ'
+            }
+        };
+
+        /* ── CYBERPUNK NEON PARTICLE SYSTEM ─────────────────────────── */
+        function spawnNeonParticles(x, y, neonColor) {
+            const container = document.getElementById('neon-particles');
+            const colors = [neonColor, '#00ffff', '#ff00ff', '#00ff88', '#ffaa00', '#ff0055'];
+
+            // Flash effect
+            const flash = document.createElement('div');
+            flash.className = 'neon-flash';
+            flash.style.setProperty('--x', x + 'px');
+            flash.style.setProperty('--y', y + 'px');
+            flash.style.setProperty('--neon-color', neonColor + '40');
+            container.appendChild(flash);
+            setTimeout(() => flash.remove(), 600);
+
+            // Glitch overlay
+            const glitch = document.createElement('div');
+            glitch.className = 'neon-glitch';
+            glitch.style.setProperty('--neon-color', neonColor + '08');
+            container.appendChild(glitch);
+            setTimeout(() => glitch.remove(), 300);
+
+            // Scanline
+            const scanline = document.createElement('div');
+            scanline.className = 'neon-scanline';
+            scanline.style.setProperty('--start-y', (y - 100) + 'px');
+            scanline.style.setProperty('--end-y', (y + 100) + 'px');
+            scanline.style.setProperty('--neon-color', neonColor);
+            container.appendChild(scanline);
+            setTimeout(() => scanline.remove(), 800);
+
+            // Burst particles
+            for (let i = 0; i < 12; i++) {
+                const p = document.createElement('div');
+                p.className = 'neon-particle';
+                const size = 6 + Math.random() * 14;
+                p.style.width = size + 'px';
+                p.style.height = size + 'px';
+                p.style.left = (x + (Math.random() - 0.5) * 60) + 'px';
+                p.style.top = (y + (Math.random() - 0.5) * 60) + 'px';
+                p.style.setProperty('--neon-color', colors[Math.floor(Math.random() * colors.length)]);
+                p.style.setProperty('--duration', (0.8 + Math.random() * 1.2) + 's');
+                container.appendChild(p);
+                setTimeout(() => p.remove(), 2000);
+            }
+
+            // Trail particles
+            for (let i = 0; i < 20; i++) {
+                const t = document.createElement('div');
+                t.className = 'neon-trail';
+                const angle = (Math.PI * 2 * i) / 20 + (Math.random() - 0.5) * 0.5;
+                const dist = 60 + Math.random() * 120;
+                t.style.left = x + 'px';
+                t.style.top = y + 'px';
+                t.style.setProperty('--tx', (Math.cos(angle) * dist) + 'px');
+                t.style.setProperty('--ty', (Math.sin(angle) * dist) + 'px');
+                t.style.setProperty('--neon-color', colors[Math.floor(Math.random() * colors.length)]);
+                t.style.setProperty('--duration', (0.6 + Math.random() * 1.0) + 's');
+                container.appendChild(t);
+                setTimeout(() => t.remove(), 1800);
+            }
+
+            // Rings
+            for (let i = 0; i < 3; i++) {
+                const ring = document.createElement('div');
+                ring.className = 'neon-ring';
+                const size = 40 + i * 30;
+                ring.style.width = size + 'px';
+                ring.style.height = size + 'px';
+                ring.style.left = (x - size / 2) + 'px';
+                ring.style.top = (y - size / 2) + 'px';
+                ring.style.setProperty('--neon-color', neonColor);
+                ring.style.setProperty('--duration', (0.6 + i * 0.2) + 's');
+                container.appendChild(ring);
+                setTimeout(() => ring.remove(), 1500);
+            }
+
+            // Hexagons
+            for (let i = 0; i < 5; i++) {
+                const hex = document.createElement('div');
+                hex.className = 'neon-hex';
+                hex.style.left = (x + (Math.random() - 0.5) * 100) + 'px';
+                hex.style.top = (y + (Math.random() - 0.5) * 100) + 'px';
+                hex.style.setProperty('--neon-color', colors[Math.floor(Math.random() * colors.length)]);
+                hex.style.setProperty('--duration', (0.8 + Math.random() * 0.7) + 's');
+                container.appendChild(hex);
+                setTimeout(() => hex.remove(), 2000);
+            }
+
+            // Floating text
+            const texts = ['SENT', 'ALERT', 'ACTIVE', 'SYNC', 'OK'];
+            for (let i = 0; i < 3; i++) {
+                const txt = document.createElement('div');
+                txt.className = 'neon-text-float';
+                txt.textContent = texts[Math.floor(Math.random() * texts.length)];
+                txt.style.left = (x + (Math.random() - 0.5) * 80) + 'px';
+                txt.style.top = (y + (Math.random() - 0.5) * 40) + 'px';
+                txt.style.setProperty('--neon-color', neonColor);
+                txt.style.setProperty('--duration', (1.0 + Math.random() * 0.8) + 's');
+                container.appendChild(txt);
+                setTimeout(() => txt.remove(), 2000);
+            }
+
+            // Grid lines
+            for (let i = 0; i < 4; i++) {
+                const line = document.createElement('div');
+                line.className = 'neon-grid-line';
+                line.style.left = (x - 100) + 'px';
+                line.style.top = (y + (i - 1.5) * 20) + 'px';
+                line.style.width = '200px';
+                line.style.setProperty('--neon-color', neonColor + '60');
+                line.style.setProperty('--duration', (0.5 + Math.random() * 0.5) + 's');
+                container.appendChild(line);
+                setTimeout(() => line.remove(), 1000);
+            }
+        }
+
+        function createParticles() {
+            const container = document.getElementById('particles');
+            for (let i = 0; i < 45; i++) {
+                const p = document.createElement('div');
+                p.className = 'particle';
+                p.style.left = Math.random() * 100 + '%';
+                p.style.animationDelay = Math.random() * 15 + 's';
+                p.style.animationDuration = (10 + Math.random() * 10) + 's';
+                p.style.width = (2 + Math.random() * 4) + 'px';
+                p.style.height = p.style.width;
+                container.appendChild(p);
+            }
+        }
+        createParticles();
+
+        function buildGrid() {
+            const grid = document.getElementById('btn-grid');
+            grid.innerHTML = '';
+            NEEDS.forEach((n, i) => {
+                const btn = document.createElement('button');
+                btn.className = 'care-btn ' + n.anim + ' animate-slide-up';
+                btn.style.animationDelay = (i * 35) + 'ms';
+                btn.style.setProperty('--glow', n.glow);
+                btn.style.setProperty('--neon-color', n.neon);
+                btn.id = 'btn-' + n.id;
+                btn.setAttribute('aria-label', lang === 'en' ? n.en : n.ur);
+                btn.onclick = (e) => selectNeed(n, e);
+                btn.setAttribute('tabindex', '0');
+                btn.addEventListener('keypress', (e) => {
+                    if (e.key === 'Enter') selectNeed(n, e);
+                });
+                const labelClass = lang === 'ur' ? 'btn-label urdu' : 'btn-label';
+                const labelText = lang === 'ur' ? n.ur : n.en;
+                btn.innerHTML = `<div class="btn-icon-wrap" style="background: ${n.iconBg};"><i class="fas ${n.icon}" style="color: #fff;"></i></div><span class="${labelClass}">${labelText}</span>${n.isEmergency ? '<span class="emergency-indicator"></span>' : ''}`;
+                grid.appendChild(btn);
+            });
+        }
+
+        function createRipple(e, element) {
+            const ripple = document.createElement('span');
+            ripple.className = 'ripple';
+            const rect = element.getBoundingClientRect();
+            const size = Math.max(rect.width, rect.height);
+            ripple.style.width = ripple.style.height = size + 'px';
+            ripple.style.left = (e.clientX - rect.left - size / 2) + 'px';
+            ripple.style.top = (e.clientY - rect.top - size / 2) + 'px';
+            element.appendChild(ripple);
+            setTimeout(() => ripple.remove(), 700);
+        }
+
+        function setLang(l) {
+            lang = l;
+            document.documentElement.lang = l === 'ur' ? 'ur' : 'en';
+            document.documentElement.dir = l === 'ur' ? 'rtl' : 'ltr';
+            document.getElementById('btn-en').classList.toggle('active', l === 'en');
+            document.getElementById('btn-ur').classList.toggle('active', l === 'ur');
+            const t = T[l];
+            document.getElementById('hdr-title').textContent = t.hdrTitle;
+            document.getElementById('hdr-sub').textContent = t.hdrSub;
+            document.getElementById('hdr-status').textContent = t.hdrStatus;
+            document.getElementById('info-voice').textContent = t.infoVoice;
+            document.getElementById('info-robot').textContent = t.infoRobot;
+            document.getElementById('set-title').textContent = t.setTitle;
+            document.getElementById('set-sub').textContent = t.setSub;
+            document.getElementById('set-phone-lbl').textContent = t.setPhoneLbl;
+            document.getElementById('set-key-lbl').textContent = t.setKeyLbl;
+            document.getElementById('set-key-note').textContent = t.setKeyNote;
+            document.getElementById('set-esp-title').textContent = t.setEspTitle;
+            document.getElementById('set-esp-body').textContent = t.setEspBody;
+            document.getElementById('set-cancel').textContent = t.setCancel;
+            document.getElementById('set-save').textContent = t.setSave;
+            document.getElementById('footer-text').textContent = t.footer;
+            if (l === 'ur') {
+                document.getElementById('hdr-title').classList.add('urdu');
+                document.getElementById('hdr-status').classList.add('urdu');
+            } else {
+                document.getElementById('hdr-title').classList.remove('urdu');
+                document.getElementById('hdr-status').classList.remove('urdu');
+            }
+            buildGrid();
+            if (selectedId) {
+                const el = document.getElementById('btn-' + selectedId);
+                if (el) el.classList.add('selected');
+                const n = NEEDS.find(x => x.id === selectedId);
+                if (n) updatePill(n);
+            }
+        }
+
+        function updateClock() {
+            const now = new Date();
+            const hours = now.getHours();
+            const minutes = String(now.getMinutes()).padStart(2, '0');
+            const seconds = String(now.getSeconds()).padStart(2, '0');
+            const ampm = hours >= 12 ? 'PM' : 'AM';
+            const displayHours = hours % 12 || 12;
+            const time = `${String(displayHours).padStart(2, '0')}:${minutes}:${seconds} ${ampm}`;
+            const date = now.toLocaleDateString(lang === 'ur' ? 'ur-PK' : 'en-GB', {
+                weekday: 'long',
+                day: 'numeric',
+                month: 'long',
+                year: 'numeric'
+            });
+            document.getElementById('hdr-clock').textContent = time + '  ·  ' + date;
+        }
+        setInterval(updateClock, 1000);
+        updateClock();
+
+        function speak(text, language) {
+            if (!('speechSynthesis' in window)) return;
+            window.speechSynthesis.cancel();
+            const u = new SpeechSynthesisUtterance(text);
+            u.lang = language === 'ur' ? 'ur-PK' : 'en-US';
+            u.rate = 0.9;
+            u.pitch = 1;
+            u.volume = 1;
+            window.speechSynthesis.speak(u);
+        }
+
+        async function sendSms(message) {
+            if (!savedPhone || !savedApiKey) return false;
+            try {
+                const body = new URLSearchParams({
+                    apikey: savedApiKey,
+                    numbers: savedPhone,
+                    message: '[Healthcare Robot Alert] ' + message
+                });
+                const res = await fetch('https://api.textlocal.in/send/', {
+                    method: 'POST',
+                    body
+                });
+                const data = await res.json();
+                return data.status === 'success';
+            } catch {
+                return false;
+            }
+        }
+
+        let toastTimeout;
+
+        function showToast(message) {
+            const toast = document.getElementById('toast');
+            const toastMsg = document.getElementById('toast-message');
+            toastMsg.textContent = message;
+            toast.classList.add('show');
+            clearTimeout(toastTimeout);
+            toastTimeout = setTimeout(() => {
+                toast.classList.remove('show');
+            }, 2800);
+        }
+
+        async function selectNeed(n, e) {
+            if (e) {
+                createRipple(e, e.currentTarget);
+                // Spawn cyberpunk neon particles at click position
+                spawnNeonParticles(e.clientX, e.clientY, n.neon);
+            }
+
+            if (selectedId) {
+                const prev = document.getElementById('btn-' + selectedId);
+                if (prev) prev.classList.remove('selected');
+            }
+            selectedId = n.id;
+            const el = document.getElementById('btn-' + n.id);
+            if (el) {
+                el.classList.add('selected');
+                el.classList.remove('btn-hit');
+                void el.offsetWidth;
+                el.classList.add('btn-hit');
+                setTimeout(() => el.classList.remove('btn-hit'), 800);
+            }
+            updatePill(n);
+            speak(lang === 'ur' ? n.voiceUr : n.voiceEn, lang);
+            const smsSent = await sendSms(n.sms);
+            showPopup(n, smsSent);
+            showToast(lang === 'ur' ? 'درخواست بھیج دی گئی' : 'Request sent: ' + n.en);
+        }
+
+        function updatePill(n) {
+            const pill = document.getElementById('selected-pill');
+            pill.style.display = 'inline-flex';
+            pill.innerHTML = `<span><i class="fas ${n.icon}"></i></span><span class="${lang === 'ur' ? 'urdu' : ''}">${lang === 'ur' ? n.ur : n.en}</span>`;
+        }
+
+        function showPopup(n, smsSent) {
+            const t = T[lang];
+            document.getElementById('popup-bar').style.background = n.iconBg;
+            const iconEl = document.getElementById('popup-icon');
+            iconEl.innerHTML = `<i class="fas ${n.icon}" style="color: #fff;"></i>`;
+            iconEl.style.background = n.iconBg;
+            document.getElementById('popup-sent').textContent = t.requestSent;
+            document.getElementById('popup-title').textContent = lang === 'ur' ? n.ur : n.en;
+            document.getElementById('popup-title').className = 'popup-title' + (lang === 'ur' ? ' urdu' : '');
+            document.getElementById('popup-msg').textContent = lang === 'ur' ? n.voiceUr : n.voiceEn;
+            document.getElementById('popup-msg').className = 'popup-msg' + (lang === 'ur' ? ' urdu' : '');
+            let tags = `<span class="popup-tag tag-voice">${t.playing}</span>`;
+            if (savedPhone) {
+                tags += smsSent ? `<span class="popup-tag tag-sms-ok">${t.smsSent}</span>` : `<span class="popup-tag tag-sms-fail">${t.smsFail}</span>`;
+            }
+            document.getElementById('popup-tags').innerHTML = tags;
+            document.getElementById('popup-overlay').classList.add('show');
+            if (popupTimer) clearTimeout(popupTimer);
+            popupTimer = setTimeout(closePopup, 4500);
+        }
+
+        function closePopup(e) {
+            if (e && e.target !== document.getElementById('popup-overlay')) return;
+            document.getElementById('popup-overlay').classList.remove('show');
+            if (popupTimer) {
+                clearTimeout(popupTimer);
+                popupTimer = null;
+            }
+        }
+
+        function openSettings() {
+            document.getElementById('set-phone').value = savedPhone;
+            document.getElementById('set-key').value = savedApiKey;
+            document.getElementById('settings-overlay').classList.add('show');
+        }
+
+        function closeSettings(e) {
+            if (e && e.target !== document.getElementById('settings-overlay')) return;
+            document.getElementById('settings-overlay').classList.remove('show');
+        }
+
+        function saveSettings() {
+            savedPhone = document.getElementById('set-phone').value.trim();
+            savedApiKey = document.getElementById('set-key').value.trim();
+            document.getElementById('settings-overlay').classList.remove('show');
+            const pill = document.getElementById('info-sms-pill');
+            if (savedPhone) {
+                document.getElementById('info-sms-text').textContent = 'SMS: ' + savedPhone;
+                pill.style.display = 'inline-flex';
+            } else {
+                pill.style.display = 'none';
+            }
+            showToast(lang === 'ur' ? 'ترتیبات محفوظ ہو گئیں' : 'Settings saved');
+        }
+
+        document.addEventListener('keydown', (e) => {
+            const cards = document.querySelectorAll('.care-btn');
+            const focused = document.activeElement;
+            const index = Array.from(cards).indexOf(focused);
+            const cols = window.innerWidth >= 1024 ? 6 : window.innerWidth >= 800 ? 5 : window.innerWidth >= 640 ? 4 : 3;
+            if (e.key === 'ArrowRight' && index < cards.length - 1) cards[index + 1].focus();
+            else if (e.key === 'ArrowLeft' && index > 0) cards[index - 1].focus();
+            else if (e.key === 'ArrowDown' && index + cols < cards.length) cards[index + cols].focus();
+            else if (e.key === 'ArrowUp' && index - cols >= 0) cards[index - cols].focus();
+        });
+
+        buildGrid();
+        setTimeout(() => {
+            showToast('Healthcare System Ready');
+        }, 800);
+    </script>
+</body>
+
+</html>
